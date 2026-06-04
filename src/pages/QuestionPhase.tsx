@@ -17,6 +17,7 @@ import {
   Chip,
   IconButton,
   Stack,
+  Tooltip,
 } from '@mui/material';
 import Grid from '@mui/material/Unstable_Grid2';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -89,183 +90,210 @@ const QuestionPhase = () => {
   };
 
   return (
-    <Grid container spacing={4}>
-      {/* Left: Timer and History */}
-      <Grid xs={12} md={7}>
-        <Paper elevation={3} sx={{ p: 3, height: '100%' }}>
-          <Typography variant="h5" gutterBottom>
-            質問履歴
-          </Typography>
-          <List sx={{ maxHeight: 400, overflow: 'auto' }}>
-            {history.map((item: HistoryItem, index: number) => (
-              <ListItem
-                key={index}
-                divider
-                secondaryAction={
-                  <Chip
-                    label={item.answer}
-                    color={getAnswerChipColor(item.answer)}
-                    size="small"
-                  />
-                }
-              >
-                <ListItemText
-                  primary={
-                    <>
-                      <Typography component="span">{item.playerName}: </Typography>
-                      <Typography component="span" sx={{ fontWeight: 'bold' }}>{item.question}</Typography>
-                    </>
-                  }
+    <Box sx={{ width: '100%', maxWidth: '1200px', mx: 'auto' }}>
+      <Grid container spacing={3}>
+        {/* Left Section: Timer and Controls */}
+        <Grid xs={12} md={5} lg={4}>
+          <Stack spacing={3}>
+            {/* Timer Card */}
+            <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2, gap: 1.5 }}>
+                <Box
+                  sx={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    bgcolor: isTimerRunning ? 'error.main' : 'grey.400',
+                    animation: isTimerRunning ? `${blink} 1s linear infinite` : 'none',
+                  }}
                 />
-              </ListItem>
-            ))}
-          </List>
-        </Paper>
-      </Grid>
-
-      {/* Right: Controls */}
-      <Grid xs={12} md={5}>
-        <Paper elevation={10} sx={{ bgcolor: 'white', color: 'grey.800', p: 3, mb: 3, borderRadius: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box
+                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: 2 }}>
+                  TIME REMAINING
+                </Typography>
+              </Box>
+              
+              <Typography
+                variant="h2"
                 sx={{
-                  width: 16,
-                  height: 16,
-                  borderRadius: '50%',
-                  bgcolor: 'error.main', // 少し落ち着いた赤
-                  mr: 1.5,
-                  animation: isTimerRunning ? `${blink} 1s linear infinite` : 'none',
+                  fontFamily: 'monospace',
+                  fontWeight: 700,
+                  bgcolor: 'background.default',
+                  py: 2,
+                  borderRadius: 2,
+                  mb: 3,
+                  color: timer <= 30 ? 'secondary.main' : 'text.primary',
                 }}
-              />
-              <Typography sx={{ letterSpacing: 1 }}>Timer</Typography>
-            </Box>
-            <Typography sx={{ fontSize: '0.8rem' }}>{timerDurationMinutes} min</Typography>
-          </Box>
-          <Typography
-            variant="h2"
-            component="div"
-            sx={{
-              fontFamily: 'monospace',
-              fontWeight: 'bold',
-              textAlign: 'center',
-              letterSpacing: 2,
-              bgcolor: 'grey.200', // タイマー表示の背景色
-              color: 'grey.900', // タイマー表示の文字色
-              p: 2,
-              borderRadius: 1,
-              mb: 2,
-            }}
-          >
-            {formatTime(timer)}
-          </Typography>
-          <Stack direction="row" spacing={2} justifyContent="center">
-            <IconButton
-              aria-label="decrease timer"
-              onClick={() => handleDurationChange(-1)}
-              sx={{ color: 'grey.800' }}
-              disabled={isTimerRunning}
-            >
-              <RemoveIcon />
-            </IconButton>
-            <IconButton
-              aria-label="start/stop timer"
-              onClick={() => dispatch({ type: isTimerRunning ? 'STOP_TIMER' : 'START_TIMER' })}
-              disabled={timer === 0 && !isTimerRunning}
-              sx={{
-                bgcolor: 'error.main', // ボタンの背景色も変更
-                color: 'white',
-                '&:hover': { bgcolor: 'error.dark' },
-              }}
-            >
-              {isTimerRunning ? <PauseIcon /> : <PlayArrowIcon />}
-            </IconButton>
-            <IconButton
-              aria-label="increase timer"
-              onClick={() => handleDurationChange(1)}
-              sx={{ color: 'grey.800' }}
-              disabled={isTimerRunning}
-            >
-              <AddIcon />
-            </IconButton>
-          </Stack>
-        </Paper>
+              >
+                {formatTime(timer)}
+              </Typography>
 
-        <Paper elevation={3} sx={{ p: 3 }}>
-          <Typography variant="h6" gutterBottom>質問を記録</Typography>
-          <Box>
-            <FormControl fullWidth margin="normal">
-              <InputLabel>質問者</InputLabel>
-              <Select value={questioner} label="質問者" onChange={(e) => setQuestioner(e.target.value)}>
-                {allQuestioners.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
-              </Select>
-            </FormControl>
-            <TextField
-              fullWidth
-              margin="normal"
-              label="質問内容"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <Box display="flex" justifyContent="space-around" mt={2}>
+              <Stack direction="row" spacing={2} justifyContent="center" alignItems="center">
+                <Tooltip title="1分減らす">
+                  <span>
+                    <IconButton onClick={() => handleDurationChange(-1)} disabled={isTimerRunning || timerDurationMinutes <= 1}>
+                      <RemoveIcon />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                
+                <Button
+                  variant="contained"
+                  size="large"
+                  onClick={() => dispatch({ type: isTimerRunning ? 'STOP_TIMER' : 'START_TIMER' })}
+                  startIcon={isTimerRunning ? <PauseIcon /> : <PlayArrowIcon />}
+                  color={isTimerRunning ? 'secondary' : 'primary'}
+                  sx={{ px: 4, borderRadius: 10 }}
+                >
+                  {isTimerRunning ? '一時停止' : 'スタート'}
+                </Button>
+
+                <Tooltip title="1分増やす">
+                  <span>
+                    <IconButton onClick={() => handleDurationChange(1)} disabled={isTimerRunning}>
+                      <AddIcon />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+              </Stack>
+            </Paper>
+
+            {/* Input Card */}
+            <Paper elevation={3} sx={{ p: 3 }}>
+              <Typography variant="h6" gutterBottom sx={{ fontWeight: 700 }}>
+                質問を記録
+              </Typography>
+              <Stack spacing={2}>
+                <FormControl fullWidth size="small">
+                  <InputLabel>質問者</InputLabel>
+                  <Select value={questioner} label="質問者" onChange={(e) => setQuestioner(e.target.value)}>
+                    {allQuestioners.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
+                  </Select>
+                </FormControl>
+                
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="質問内容"
+                  placeholder="例: それは食べ物ですか？"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                />
+
+                <Grid container spacing={1}>
+                  <Grid xs={4}>
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => handleAnswerSelect('はい')}
+                      sx={{ fontWeight: 'bold' }}
+                    >
+                      はい
+                    </Button>
+                  </Grid>
+                  <Grid xs={4}>
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleAnswerSelect('いいえ')}
+                      sx={{ fontWeight: 'bold' }}
+                    >
+                      いいえ
+                    </Button>
+                  </Grid>
+                  <Grid xs={4}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="success"
+                      onClick={() => handleAnswerSelect('わからない')}
+                      sx={{ fontWeight: 'bold', px: 0 }}
+                    >
+                      不明
+                    </Button>
+                  </Grid>
+                </Grid>
+              </Stack>
+            </Paper>
+
+            {/* Navigation Buttons */}
+            <Stack direction="row" spacing={1}>
               <Button
                 variant="contained"
-                color="error" // 赤系
-                onClick={() => handleAnswerSelect('はい')}
-                sx={{ flexGrow: 1, mx: 1, fontWeight: 'bold' }}
+                color="success"
+                fullWidth
+                onClick={() => navigate('/guess-topic')}
+                sx={{ py: 1.5 }}
               >
-                はい
+                お題推測へ
               </Button>
-              <Button
-                variant="contained" // 背景色を適用するためにcontainedに変更
-                color="info" // 水色系
-                onClick={() => handleAnswerSelect('いいえ')}
-                sx={{ flexGrow: 1, mx: 1, fontWeight: 'bold' }}
-              >
-                いいえ
-              </Button>
-              <Button
-                variant="outlined"
-                color="success" // 緑系
-                onClick={() => handleAnswerSelect('わからない')}
-                sx={{ flexGrow: 1, mx: 1, fontWeight: 'bold' }}
-              >
-                わからない
-              </Button>
+            </Stack>
+            <Button size="small" variant="text" color="inherit" onClick={() => navigate('/')}>
+              ホームに戻る
+            </Button>
+          </Stack>
+        </Grid>
+
+        {/* Right Section: Question History */}
+        <Grid xs={12} md={7} lg={8}>
+          <Paper elevation={3} sx={{ p: 3, height: '100%', minHeight: '500px', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, justifyContent: 'space-between' }}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                質問履歴
+              </Typography>
+              <Chip label={`${history.length} 件の質問`} size="small" variant="outlined" />
             </Box>
-          </Box>
-        </Paper>
-        <Button
-          variant="contained"
-          color="success"
-          size="large"
-          fullWidth
-          sx={{ mt: 3, fontWeight: 'bold' }}
-          onClick={() => navigate('/guess-topic')}
-        >
-          お題推測へ
-        </Button>
-        <Button
-          variant="outlined"
-          size="large"
-          fullWidth
-          sx={{ mt: 1, fontWeight: 'bold' }}
-          onClick={() => navigate('/role-check')}
-        >
-          一つ前の画面に戻る
-        </Button>
-        <Button
-          variant="outlined"
-          color="secondary"
-          size="large"
-          fullWidth
-          sx={{ mt: 1, fontWeight: 'bold' }}
-          onClick={() => navigate('/')}
-        >
-          初めの画面に戻る
-        </Button>
+            
+            <List sx={{ 
+              flexGrow: 1, 
+              overflow: 'auto', 
+              bgcolor: 'background.default', 
+              borderRadius: 2,
+              p: 1
+            }}>
+              {history.length === 0 && (
+                <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.5 }}>
+                  <Typography variant="body2">まだ質問がありません</Typography>
+                </Box>
+              )}
+              {history.map((item: HistoryItem, index: number) => (
+                <ListItem
+                  key={index}
+                  sx={{ 
+                    mb: 1, 
+                    bgcolor: 'background.paper', 
+                    borderRadius: 2,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                  }}
+                  secondaryAction={
+                    <Chip
+                      label={item.answer}
+                      color={getAnswerChipColor(item.answer)}
+                      size="small"
+                      sx={{ fontWeight: 'bold', minWidth: 70 }}
+                    />
+                  }
+                >
+                  <ListItemText
+                    primary={
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="caption" color="primary.main" sx={{ fontWeight: 700, minWidth: 60 }}>
+                          {item.playerName}
+                        </Typography>
+                        <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                          {item.question}
+                        </Typography>
+                      </Stack>
+                    }
+                  />
+                </ListItem>
+              ))}
+            </List>
+          </Paper>
+        </Grid>
       </Grid>
-    </Grid>
+    </Box>
   );
 };
 

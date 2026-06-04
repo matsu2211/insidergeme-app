@@ -21,7 +21,7 @@ import ReplayIcon from '@mui/icons-material/Replay';
 const RoleCheck = () => {
   const { state, dispatch } = useGame();
   const navigate = useNavigate();
-  const { players, topic, insiderCount } = state;
+  const { players, topic, genre, insiderCount } = state;
   const [showTopic, setShowTopic] = useState(false);
   const [showRoles, setShowRoles] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -34,8 +34,25 @@ const RoleCheck = () => {
     let textToCopy = `【インサイダーゲーム】\nプレイヤー: ${player.name}\nあなたの役割: ${roleName}`;
     if (includeTopic) {
       textToCopy += `\nお題: ${topic}`;
+      if (genre) {
+        textToCopy += `\nジャンル: ${genre}`;
+      }
     }
     
+    navigator.clipboard.writeText(textToCopy);
+    setSnackbarOpen(true);
+  };
+
+  const handleCopyGenre = () => {
+    if (genre) {
+      navigator.clipboard.writeText(`お題のジャンル：${genre}`);
+      setSnackbarOpen(true);
+    }
+  };
+
+  const handleCopyCandidates = () => {
+    const candidateNames = players.map(p => p.name).join('\n');
+    const textToCopy = `【インサイダー候補】\n${candidateNames}`;
     navigator.clipboard.writeText(textToCopy);
     setSnackbarOpen(true);
   };
@@ -79,14 +96,26 @@ const RoleCheck = () => {
             sx={{ my: 1, fontWeight: 'bold', display: 'flex', flexDirection: 'column', py: 1, width: '100%' }}
           >
             <Box>お題を表示する</Box>
-            <Typography variant="caption" sx={{ color: '#ff1744', fontWeight: 'bold' }}>
+            <Typography variant="caption" sx={{ color: 'secondary.main', fontWeight: 'bold' }}>
               画面共有を停止してください
             </Typography>
           </Button>
         ) : (
-          <Typography variant="h4" component="p" sx={{ fontWeight: 'bold', mb: 2 }}>
-            {topic}
-          </Typography>
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="h4" component="p" sx={{ fontWeight: 'bold', mb: 1 }}>
+              {topic}
+            </Typography>
+            {genre && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Typography variant="h6" color="text.secondary">
+                  ジャンル: {genre}
+                </Typography>
+                <IconButton size="small" aria-label="ジャンルをコピー" onClick={handleCopyGenre}>
+                  <ContentCopyIcon fontSize="small" />
+                </IconButton>
+              </Stack>
+            )}
+          </Box>
         )}
         
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 2 }}>
@@ -111,7 +140,19 @@ const RoleCheck = () => {
 
       <Divider sx={{ my: 3 }} />
 
-      <Typography variant="h6">プレイヤーの役割</Typography>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
+        <Typography variant="h6">プレイヤーの役割</Typography>
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<ContentCopyIcon />}
+          onClick={handleCopyCandidates}
+          sx={{ ml: 'auto', fontWeight: 'bold' }}
+        >
+          インサイダー候補をコピー
+        </Button>
+      </Stack>
+
       {!showRoles ? (
         <Button
           variant="contained"
@@ -119,7 +160,7 @@ const RoleCheck = () => {
           sx={{ my: 2, fontWeight: 'bold', display: 'flex', flexDirection: 'column', py: 1, width: '100%' }}
         >
           <Box>役割を表示する</Box>
-          <Typography variant="caption" sx={{ color: '#ff1744', fontWeight: 'bold' }}>
+          <Typography variant="caption" sx={{ color: 'secondary.light', fontWeight: 'bold' }}>
             画面共有を停止してください
           </Typography>
         </Button>

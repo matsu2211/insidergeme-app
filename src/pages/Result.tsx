@@ -18,7 +18,7 @@ import ReplayIcon from '@mui/icons-material/Replay';
 const Result = () => {
   const { state, dispatch } = useGame();
   const navigate = useNavigate();
-  const { gameResult, players, topic } = state;
+  const { gameResult, players, topic, genre } = state;
 
   const handleRestart = () => {
     dispatch({ type: 'RESET_GAME' });
@@ -34,13 +34,18 @@ const Result = () => {
       </Typography>
       
       <Box sx={{ my: 4 }}>
-        <CelebrationIcon sx={{ fontSize: 60, color: isCitizenWin ? 'primary.main' : 'error.main' }} />
-        <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', color: isCitizenWin ? 'primary.main' : 'error.main' }}>
+        <CelebrationIcon sx={{ fontSize: 60, color: isCitizenWin ? 'primary.main' : 'secondary.main' }} />
+        <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', color: isCitizenWin ? 'primary.main' : 'secondary.main' }}>
           {gameResult}
         </Typography>
       </Box>
       
       <Typography variant="h6">正解のお題は「{topic}」でした</Typography>
+      {genre && (
+        <Typography variant="subtitle1" color="text.secondary">
+          （ジャンル: {genre}）
+        </Typography>
+      )}
       
       <Divider sx={{ my: 3 }} />
 
@@ -51,7 +56,7 @@ const Result = () => {
             <ListItemText primary={player.name} />
             <Chip 
               label={player.role === 'insider' ? 'インサイダー' : '市民'}
-              color={player.role === 'insider' ? 'error' : 'default'}
+              color={player.role === 'insider' ? 'secondary' : 'default'}
             />
           </ListItem>
         ))}

@@ -10,15 +10,23 @@ import {
   IconButton,
   Card,
   CardContent,
+  Chip,
+  Tooltip,
+  List,
+  ListItem,
+  ListItemText,
+  Divider,
 } from '@mui/material';
 import Grid from '@mui/material/Unstable_Grid2';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
-import { Player } from '../types';
+import { Player, HistoryItem } from '../types';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
+import HistoryIcon from '@mui/icons-material/History';
+import HowToVoteIcon from '@mui/icons-material/HowToVote';
 import { keyframes } from '@emotion/react';
 
 const blink = keyframes`
@@ -30,7 +38,7 @@ const blink = keyframes`
 const InsiderGuess = () => {
   const { state, dispatch } = useGame();
   const navigate = useNavigate();
-  const { players, timer, isTimerRunning, timerDurationMinutes } = state;
+  const { players, timer, isTimerRunning, timerDurationMinutes, history } = state;
 
   // Initialize votes state
   const [votes, setVotes] = useState<{[key: string]: number}>(() => 
@@ -48,7 +56,6 @@ const InsiderGuess = () => {
       }, 1000);
     } else if (timer === 0 && isTimerRunning) {
       dispatch({ type: 'STOP_TIMER' });
-      handleCountVotes();
     }
     return () => {
       if (interval) clearInterval(interval);
@@ -64,10 +71,16 @@ const InsiderGuess = () => {
   };
 
   const handleCountVotes = () => {
+    const totalVotes = Object.values(votes).reduce((a, b) => a + b, 0);
+    if (totalVotes === 0) {
+      alert('投票が行われていません。プレイヤーを選んで投票してください。');
+      return;
+    }
+
     const maxVotes = Math.max(...Object.values(votes));
     const mostVotedPlayers = Object.keys(votes).filter(name => votes[name] === maxVotes);
 
-    // If there is a tie, or no one has votes, the insider team wins.
+    // If there is a tie, the insider team wins.
     if (mostVotedPlayers.length !== 1) {
       dispatch({ type: 'SET_RESULT', payload: 'インサイダーチームの勝利' });
       navigate('/result');
@@ -93,147 +106,180 @@ const InsiderGuess = () => {
   };
 
   const handleDurationChange = (amount: number) => {
-    const newDuration = Math.max(1, timerDurationMinutes + amount); // 1分未満にはしない
+    const newDuration = Math.max(1, timerDurationMinutes + amount);
     dispatch({ type: 'SET_TIMER_DURATION', payload: newDuration });
   };
 
-  return (
-    <Grid container spacing={4}>
-      <Grid xs={12} md={7}>
-        <Paper elevation={3} sx={{ p: 4, height: '100%' }}>
-          <Typography variant="h5" component="h2" gutterBottom>
-            インサイダーは誰だ？
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-            インサイダーだと思うプレイヤーに投票してください。
-          </Typography>
+  const getAnswerChipColor = (answer: string): 'error' | 'info' | 'success' => {
+    switch (answer) {
+      case 'はい': return 'error';
+      case 'いいえ': return 'info';
+      default: return 'success';
+    }
+  };
 
-          <Grid container spacing={2} justifyContent="center">
-            {players.map((player: Player) => (
-              <Grid key={player.name} xs={12} sm={6} md={4}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Typography variant="h6" component="div" textAlign="center">
-                      {player.name}
-                    </Typography>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        my: 2,
-                      }}
-                    >
-                      <IconButton onClick={() => handleVoteChange(player.name, -1)}>
-                        <RemoveCircleOutlineIcon />
-                      </IconButton>
-                      <Typography variant="h4" component="span" sx={{ mx: 2, minWidth: '30px', textAlign: 'center' }}>
-                        {votes[player.name]}
-                      </Typography>
-                      <IconButton onClick={() => handleVoteChange(player.name, 1)}>
-                        <AddCircleOutlineIcon />
-                      </IconButton>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Paper>
-      </Grid>
-      <Grid xs={12} md={5}>
-      <Paper elevation={10} sx={{ bgcolor: 'white', color: 'grey.800', p: 3, mb: 3, borderRadius: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box
-                sx={{
-                  width: 16,
-                  height: 16,
-                  borderRadius: '50%',
-                  bgcolor: 'error.main', // 少し落ち着いた赤
-                  mr: 1.5,
-                  animation: isTimerRunning ? `${blink} 1s linear infinite` : 'none',
-                }}
-              />
-              <Typography sx={{ letterSpacing: 1 }}>Timer</Typography>
+  return (
+    <Box sx={{ width: '100%', maxWidth: '1200px', mx: 'auto' }}>
+      <Grid container spacing={3}>
+        {/* Left: Voting Section */}
+        <Grid xs={12} md={7} lg={8}>
+          <Paper elevation={3} sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 1 }}>
+              <HowToVoteIcon color="primary" />
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                インサイダー投票
+              </Typography>
             </Box>
-            <Typography sx={{ fontSize: '0.8rem' }}>{timerDurationMinutes} min</Typography>
-          </Box>
-          <Typography
-            variant="h2"
-            component="div"
-            sx={{
-              fontFamily: 'monospace',
-              fontWeight: 'bold',
-              textAlign: 'center',
-              letterSpacing: 2,
-              bgcolor: 'grey.200', // タイマー表示の背景色
-              color: 'grey.900', // タイマー表示の文字色
-              p: 2,
-              borderRadius: 1,
-              mb: 2,
-            }}
-          >
-            {formatTime(timer)}
-          </Typography>
-          <Stack direction="row" spacing={2} justifyContent="center">
-            <IconButton
-              aria-label="decrease timer"
-              onClick={() => handleDurationChange(-1)}
-              sx={{ color: 'grey.800' }}
-              disabled={isTimerRunning}
-            >
-              <RemoveIcon />
-            </IconButton>
-            <IconButton
-              aria-label="start/stop timer"
-              onClick={() => dispatch({ type: isTimerRunning ? 'STOP_TIMER' : 'START_TIMER' })}
-              disabled={timer === 0 && !isTimerRunning}
-              sx={{
-                bgcolor: 'error.main', // ボタンの背景色も変更
-                color: 'white',
-                '&:hover': { bgcolor: 'error.dark' },
-              }}
-            >
-              {isTimerRunning ? <PauseIcon /> : <PlayArrowIcon />}
-            </IconButton>
-            <IconButton
-              aria-label="increase timer"
-              onClick={() => handleDurationChange(1)}
-              sx={{ color: 'grey.800' }}
-              disabled={isTimerRunning}
-            >
-              <AddIcon />
-            </IconButton>
+
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              話し合いの結果をもとに、インサイダーだと思う人に投票してください。<br />
+              最多得票者が一人のみで、かつその人がインサイダーなら市民チームの勝利です。
+            </Typography>
+
+            <Grid container spacing={2}>
+              {players.map((player: Player) => (
+                <Grid key={player.name} xs={12} sm={6}>
+                  <Card 
+                    variant="outlined" 
+                    sx={{ 
+                      borderRadius: 3,
+                      transition: 'transform 0.2s',
+                      '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' },
+                      borderColor: votes[player.name] > 0 ? 'primary.main' : 'divider',
+                      borderWidth: votes[player.name] > 0 ? 2 : 1,
+                    }}
+                  >
+                    <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                      <Stack direction="row" alignItems="center" justifyContent="space-between">
+                        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                          {player.name}
+                        </Typography>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <IconButton size="small" onClick={() => handleVoteChange(player.name, -1)} color="inherit">
+                            <RemoveCircleOutlineIcon fontSize="small" />
+                          </IconButton>
+                          <Typography variant="h4" sx={{ fontWeight: 700, minWidth: 40, textAlign: 'center', color: 'primary.main' }}>
+                            {votes[player.name]}
+                          </Typography>
+                          <IconButton size="small" onClick={() => handleVoteChange(player.name, 1)} color="primary">
+                            <AddCircleOutlineIcon fontSize="small" />
+                          </IconButton>
+                        </Stack>
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+
+            <Box sx={{ mt: 'auto', pt: 4 }}>
+              <Button
+                variant="contained"
+                size="large"
+                fullWidth
+                onClick={handleCountVotes}
+                startIcon={<HowToVoteIcon />}
+                sx={{ py: 2, fontSize: '1.2rem', borderRadius: 10 }}
+              >
+                開票する
+              </Button>
+            </Box>
+          </Paper>
+        </Grid>
+
+        {/* Right: Timer and History */}
+        <Grid xs={12} md={5} lg={4}>
+          <Stack spacing={3}>
+            {/* Timer Card */}
+            <Paper elevation={3} sx={{ p: 3, textAlign: 'center' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 2, gap: 1.5 }}>
+                <Box
+                  sx={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    bgcolor: isTimerRunning ? 'secondary.main' : 'grey.400',
+                    animation: isTimerRunning ? `${blink} 1s linear infinite` : 'none',
+                  }}
+                />
+                <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: 2 }}>
+                  DISCUSSION TIME
+                </Typography>
+              </Box>
+              
+              <Typography
+                variant="h2"
+                sx={{
+                  fontFamily: 'monospace',
+                  fontWeight: 700,
+                  bgcolor: 'background.default',
+                  py: 1,
+                  borderRadius: 2,
+                  mb: 2,
+                  color: timer <= 30 ? 'secondary.main' : 'text.primary',
+                }}
+              >
+                {formatTime(timer)}
+              </Typography>
+
+              <Stack direction="row" spacing={1} justifyContent="center" alignItems="center">
+                <IconButton size="small" onClick={() => handleDurationChange(-1)} disabled={isTimerRunning || timerDurationMinutes <= 1}>
+                  <RemoveIcon fontSize="small" />
+                </IconButton>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={() => dispatch({ type: isTimerRunning ? 'STOP_TIMER' : 'START_TIMER' })}
+                  startIcon={isTimerRunning ? <PauseIcon /> : <PlayArrowIcon />}
+                  sx={{ borderRadius: 10, px: 3 }}
+                >
+                  {isTimerRunning ? '停止' : '再開'}
+                </Button>
+                <IconButton size="small" onClick={() => handleDurationChange(1)} disabled={isTimerRunning}>
+                  <AddIcon fontSize="small" />
+                </IconButton>
+              </Stack>
+            </Paper>
+
+            {/* Compact History List */}
+            <Paper elevation={3} sx={{ p: 3, flexGrow: 1, display: 'flex', flexDirection: 'column', maxHeight: '400px' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 1 }}>
+                <HistoryIcon fontSize="small" color="action" />
+                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                  質問の振り返り
+                </Typography>
+              </Box>
+              <Divider sx={{ mb: 1 }} />
+              <List sx={{ overflow: 'auto', p: 0 }}>
+                {history.length === 0 && (
+                  <Typography variant="body2" color="text.disabled" textAlign="center" py={2}>
+                    履歴がありません
+                  </Typography>
+                )}
+                {history.map((item: HistoryItem, index: number) => (
+                  <ListItem key={index} sx={{ px: 1, py: 0.5 }}>
+                    <ListItemText
+                      primary={
+                        <Stack direction="row" spacing={1} alignItems="flex-start">
+                          <Chip label={item.answer} size="small" color={getAnswerChipColor(item.answer)} sx={{ height: 18, fontSize: '0.65rem', fontWeight: 'bold' }} />
+                          <Typography variant="caption" sx={{ fontWeight: 500, lineHeight: 1.2 }}>
+                            {item.question}
+                          </Typography>
+                        </Stack>
+                      }
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
+
+            <Button variant="text" size="small" color="inherit" onClick={() => navigate('/guess-topic')}>
+              一つ前の画面に戻る
+            </Button>
           </Stack>
-        </Paper>
-        <Stack spacing={2} sx={{ mt: 4 }}>
-          <Button
-            variant="contained"
-            size="large"
-            onClick={handleCountVotes}
-            sx={{ fontWeight: 'bold' }}
-          >
-            開票
-          </Button>
-          <Button
-            variant="outlined"
-            fullWidth
-            onClick={() => navigate('/guess-topic')}
-          >
-            一つ前の画面に戻る
-          </Button>
-          <Button
-            variant="outlined"
-            color="secondary"
-            fullWidth
-            onClick={() => navigate('/')}
-          >
-            初めの画面に戻る
-          </Button>
-        </Stack>
+        </Grid>
       </Grid>
-    </Grid>
+    </Box>
   );
 };
 
