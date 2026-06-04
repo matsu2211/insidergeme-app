@@ -66,7 +66,7 @@ const Rules: React.FC = () => {
               {/* 1. Roles Section */}
               <Box>
                 <Typography variant="h5" sx={{ mb: 4, display: 'flex', alignItems: 'center', fontWeight: 800, gap: 1.5 }}>
-                  <PersonIcon sx={{ fontSize: 32 }} color="primary" /> 1. 役割を知る
+                  <PersonIcon sx={{ fontSize: 32 }} color="primary" /> 役割
                 </Typography>
                 <Grid container spacing={2}>
                   {[
@@ -79,14 +79,14 @@ const Rules: React.FC = () => {
                     },
                     { 
                       role: 'インサイダー', 
-                      desc: 'お題を知っている正体不明の裏切り者。', 
+                      desc: <>お題を知っている正体不明の存在。<br />バレないようにお題へ誘導します。</>, 
                       icon: 'I', 
                       color: 'secondary.main', 
                       bg: 'secondary.light' 
                     },
                     { 
                       role: '市民', 
-                      desc: 'お題を知らない多数派。推理の鍵を握ります。', 
+                      desc: <>お題を知らない多数派。<br />推理の鍵を握ります。</>, 
                       icon: 'C', 
                       color: '#2c3e50', 
                       bg: '#f8f9fa' 
@@ -149,35 +149,75 @@ const Rules: React.FC = () => {
               {/* 3. Game Flow */}
               <Box>
                 <Typography variant="h5" sx={{ mb: 4, display: 'flex', alignItems: 'center', fontWeight: 800, gap: 1.5 }}>
-                  <ArrowForwardIosIcon sx={{ fontSize: 24 }} color="primary" /> 2. ゲームの流れ
+                  <ArrowForwardIosIcon sx={{ fontSize: 24 }} color="primary" /> ゲームの流れ
                 </Typography>
-                <Stack spacing={0} sx={{ ml: 2, borderLeft: '3px solid', borderColor: 'primary.light', pl: 4 }}>
-                  {[
-                    { title: '質問フェーズ', body: '制限時間内にお題（正解のワード）を当てることを目指します。' },
-                    { title: '対決フェーズ', body: 'お題的中後、「誰がインサイダーか」を議論します。' },
-                    { title: '投票フェーズ', body: 'インサイダーだと思う人に一斉に投票します。' },
-                  ].map((step, i) => (
-                    <Box key={i} sx={{ position: 'relative', pb: i === 2 ? 0 : 5 }}>
-                      <Avatar 
-                        sx={{ 
-                          position: 'absolute', 
-                          left: -51, 
-                          top: 0, 
-                          width: 32, 
-                          height: 32, 
-                          bgcolor: 'primary.main',
-                          fontWeight: 900,
-                          fontSize: '0.9rem',
-                          border: '4px solid white'
-                        }}
-                      >
-                        {i + 1}
-                      </Avatar>
-                      <Typography variant="h6" sx={{ fontWeight: 800, mb: 0.5 }}>{step.title}</Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>{step.body}</Typography>
-                    </Box>
-                  ))}
-                </Stack>
+                
+                <Box sx={{ position: 'relative' }}>
+                  {/* Progress Line - hidden on mobile, visible on desktop */}
+                  <Box sx={{ 
+                    display: { xs: 'none', md: 'block' },
+                    position: 'absolute', 
+                    top: '40px', 
+                    left: '10%', 
+                    right: '10%', 
+                    height: '4px', 
+                    bgcolor: 'primary.light',
+                    zIndex: 0,
+                    borderRadius: 2
+                  }} />
+
+                  <Grid container spacing={3} sx={{ position: 'relative', zIndex: 1 }}>
+                    {[
+                      { title: <>質問をして<br />お題を当てる</>, body: '制限時間内にお題（正解のワード）を当てることを目指します。', icon: '1' },
+                      { title: <>インサイダー<br />予想</>, body: 'お題的中後、「誰がインサイダーか」を議論します。', icon: '2' },
+                      { title: <>インサイダー<br />投票</>, body: 'インサイダーだと思う人に一斉に投票します。', icon: '3' },
+                    ].map((step, i) => (
+                      <Grid item xs={12} md={4} key={i}>
+                        <Paper
+                          elevation={0}
+                          sx={{
+                            p: 3,
+                            height: '100%',
+                            borderRadius: 5,
+                            bgcolor: 'white',
+                            border: '1px solid',
+                            borderColor: 'rgba(0,0,0,0.06)',
+                            textAlign: 'center',
+                            transition: 'transform 0.2s, box-shadow 0.2s',
+                            '&:hover': {
+                              transform: 'translateY(-4px)',
+                              boxShadow: '0 12px 24px rgba(0,0,0,0.06)',
+                              borderColor: 'primary.main'
+                            }
+                          }}
+                        >
+                          <Avatar 
+                            sx={{ 
+                              mx: 'auto',
+                              mb: 2,
+                              width: 48, 
+                              height: 48, 
+                              bgcolor: 'primary.main',
+                              fontWeight: 900,
+                              fontSize: '1.2rem',
+                              border: '4px solid',
+                              borderColor: 'primary.light',
+                              boxShadow: '0 4px 10px rgba(25, 118, 210, 0.2)'
+                            }}
+                          >
+                            {step.icon}
+                          </Avatar>
+                          <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5, color: 'text.primary', fontSize: '1.1rem' }}>
+                            {step.title}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, lineHeight: 1.6 }}>
+                            {step.body}
+                          </Typography>
+                        </Paper>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
               </Box>
             </Stack>
           </Grid>
@@ -186,7 +226,7 @@ const Rules: React.FC = () => {
           <Grid item xs={12} md={5}>
             <Box sx={{ height: '100%', position: 'sticky', top: 24 }}>
               <Typography variant="h5" sx={{ mb: 4, display: 'flex', alignItems: 'center', fontWeight: 800, gap: 1.5 }}>
-                <EmojiEventsIcon sx={{ fontSize: 32 }} color="warning" /> 3. 勝利条件
+                <EmojiEventsIcon sx={{ fontSize: 32 }} color="warning" /> 勝利条件
               </Typography>
               
               <Stack spacing={3}>

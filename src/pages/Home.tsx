@@ -124,7 +124,7 @@ const Home = () => {
       {/* Audience Section */}
       <Paper sx={{ p: 3 }}>
         <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <RecordVoiceOverIcon color="secondary" /> オーディエンス
+          <RecordVoiceOverIcon color="secondary" /> 観戦者（質問OK）
           <Tooltip title="質問には参加できますが、インサイダー投票はできません">
             <Chip label={`${state.audienceNames.length}人`} size="small" color="secondary" variant="outlined" sx={{ ml: 1 }} />
           </Tooltip>
@@ -132,7 +132,7 @@ const Home = () => {
 
         <Box component="form" onSubmit={handleAddAudience} sx={{ display: 'flex', gap: 1, mt: 2, mb: 2 }}>
           <TextField
-            label="オーディエンス名を入力"
+            label="観戦者名を入力"
             variant="outlined"
             size="small"
             value={newAudienceName}
