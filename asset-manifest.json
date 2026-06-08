@@ -1,14 +1,15 @@
 {
   "files": {
-    "main.css": "/insidergame-app/static/css/main.31d6cfe0.css",
-    "main.js": "/insidergame-app/static/js/main.9a4c0bd0.js",
+    "main.css": "/insidergame-app/static/css/main.c6d5561b.css",
+    "main.js": "/insidergame-app/static/js/main.322f0fff.js",
     "static/js/453.27ec69d2.chunk.js": "/insidergame-app/static/js/453.27ec69d2.chunk.js",
     "index.html": "/insidergame-app/index.html",
-    "main.9a4c0bd0.js.map": "/insidergame-app/static/js/main.9a4c0bd0.js.map",
+    "main.c6d5561b.css.map": "/insidergame-app/static/css/main.c6d5561b.css.map",
+    "main.322f0fff.js.map": "/insidergame-app/static/js/main.322f0fff.js.map",
     "453.27ec69d2.chunk.js.map": "/insidergame-app/static/js/453.27ec69d2.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.31d6cfe0.css",
-    "static/js/main.9a4c0bd0.js"
+    "static/css/main.c6d5561b.css",
+    "static/js/main.322f0fff.js"
   ]
 }
