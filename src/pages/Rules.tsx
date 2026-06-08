@@ -280,12 +280,12 @@ const Rules: React.FC = () => {
                   </Stack>
                 </Paper>
 
-                <Box sx={{ p: 3, borderRadius: 5, bgcolor: '#fff5f5', border: '1px solid #feb2b2' }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'secondary.main', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                    ⚠️ 全員敗北（ゲームオーバー）
+                <Box sx={{ p: 3, borderRadius: 5, bgcolor: '#f0f4f8', border: '1px solid #d1d5db' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                    💡 制限時間終了
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'secondary.main', fontWeight: 600 }}>
-                    制限時間内にお題を当てられなかった場合、市民もインサイダーも全員負けとなります。
+                  <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                    時間内にお題が当たらなかった場合は、お題とインサイダーを明かし、次のゲームに移ります。
                   </Typography>
                 </Box>
               </Stack>

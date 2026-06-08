@@ -7,7 +7,7 @@ export interface Player {
 
 export type GamePhase = 'Home' | 'RoleCheck' | 'QuestionPhase' | 'GuessTopic' | 'InsiderGuess' | 'Result';
 
-export type GameResult = '市民チームの勝利' | 'インサイダーチームの勝利' | null;
+export type GameResult = '市民チームの勝利' | 'インサイダーチームの勝利' | '時間切れ（お題が当たりませんでした）' | null;
 
 export interface HistoryItem {
   playerName: string;

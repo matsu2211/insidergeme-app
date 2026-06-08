@@ -9,18 +9,50 @@ import { createTheme, ThemeProvider } from '@mui/material/styles'; // Import The
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#ffab91', // Light orange
+      main: '#2d3436', // Darker slate for better contrast
     },
     secondary: {
-      main: '#ffcc80', // Light amber
+      main: '#d63031', // A clear, punchy red
     },
     background: {
-      default: '#fffaf2', // Ivory
+      default: '#f9f9f9',
       paper: '#ffffff',
     },
   },
   typography: {
-    fontFamily: '"M PLUS Rounded 1c", "UD Shin Maru Go", "Meiryo UI", "Meiryo", sans-serif', // Set as rounded gothic font
+    fontFamily: '"Noto Sans JP", "Montserrat", "Helvetica", "Arial", sans-serif',
+    h1: { fontWeight: 900, letterSpacing: '-0.02em' },
+    h2: { fontWeight: 900, letterSpacing: '-0.01em' },
+    h3: { fontWeight: 900, letterSpacing: '-0.01em' },
+    h4: { fontWeight: 700, letterSpacing: '0.01em' },
+    h5: { fontWeight: 700, letterSpacing: '0.01em' },
+    h6: { fontWeight: 700, letterSpacing: '0.01em' },
+    subtitle1: { fontWeight: 500, lineHeight: 1.6 },
+    subtitle2: { fontWeight: 700, lineHeight: 1.6 },
+    body1: { fontWeight: 400, lineHeight: 1.7, letterSpacing: '0.02em' },
+    body2: { fontWeight: 400, lineHeight: 1.7, letterSpacing: '0.02em' },
+    button: { fontWeight: 700, letterSpacing: '0.05em', textTransform: 'none' },
+  },
+  shape: {
+    borderRadius: 8,
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          padding: '10px 24px',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 16,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
+        },
+      },
+    },
   },
 });
 

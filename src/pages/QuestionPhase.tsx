@@ -45,15 +45,19 @@ const QuestionPhase = () => {
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
-    if (isTimerRunning) {
+    if (isTimerRunning && timer > 0) {
       interval = setInterval(() => {
         dispatch({ type: 'TICK_TIMER' });
       }, 1000);
+    } else if (timer === 0 && isTimerRunning) {
+      dispatch({ type: 'STOP_TIMER' });
+      dispatch({ type: 'SET_RESULT', payload: '時間切れ（お題が当たりませんでした）' });
+      navigate('/result');
     }
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isTimerRunning, dispatch]);
+  }, [isTimerRunning, timer, dispatch, navigate]);
 
   const handleAnswerSelect = (newAnswer: string) => {
     if (questioner && question) {

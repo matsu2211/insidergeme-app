@@ -15,6 +15,8 @@ import {
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import ReplayIcon from '@mui/icons-material/Replay';
 
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+
 const Result = () => {
   const { state, dispatch } = useGame();
   const navigate = useNavigate();
@@ -26,6 +28,17 @@ const Result = () => {
   };
 
   const isCitizenWin = gameResult === '市民チームの勝利';
+  const isTimeUp = gameResult?.includes('時間切れ');
+
+  const getResultIcon = () => {
+    if (isTimeUp) return <HourglassEmptyIcon sx={{ fontSize: 60, color: 'text.secondary' }} />;
+    return <CelebrationIcon sx={{ fontSize: 60, color: isCitizenWin ? 'primary.main' : 'secondary.main' }} />;
+  };
+
+  const getResultColor = () => {
+    if (isTimeUp) return 'text.secondary';
+    return isCitizenWin ? 'primary.main' : 'secondary.main';
+  };
 
   return (
     <Paper elevation={3} sx={{ p: 4, textAlign: 'center' }}>
@@ -34,8 +47,8 @@ const Result = () => {
       </Typography>
       
       <Box sx={{ my: 4 }}>
-        <CelebrationIcon sx={{ fontSize: 60, color: isCitizenWin ? 'primary.main' : 'secondary.main' }} />
-        <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', color: isCitizenWin ? 'primary.main' : 'secondary.main' }}>
+        {getResultIcon()}
+        <Typography variant="h3" component="p" sx={{ fontWeight: 'bold', color: getResultColor() }}>
           {gameResult}
         </Typography>
       </Box>
